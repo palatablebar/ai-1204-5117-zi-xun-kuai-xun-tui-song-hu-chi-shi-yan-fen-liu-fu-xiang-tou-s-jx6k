@@ -82,6 +82,7 @@ class AuditLedgerReceipt:
     created_at: str
     guardrail_summary: dict[str, Any] | None = None
     cuped_summary: dict[str, Any] | None = None
+    arm_lift_summary: dict[str, Any] | None = None
     tickets: tuple[dict[str, Any], ...] = field(default_factory=tuple)
 
     def to_dict(self) -> dict[str, Any]:
@@ -101,6 +102,7 @@ class AuditLedgerReceipt:
             "chain_check": self.chain_check.to_dict(),
             "guardrail_summary": self.guardrail_summary,
             "cuped_summary": self.cuped_summary,
+            "arm_lift_summary": self.arm_lift_summary,
             "tickets": list(self.tickets),
             "created_at": self.created_at,
         }

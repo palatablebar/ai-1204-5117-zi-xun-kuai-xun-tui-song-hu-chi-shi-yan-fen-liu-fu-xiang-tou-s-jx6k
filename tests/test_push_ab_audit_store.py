@@ -193,6 +193,70 @@ class TestPushAbAuditStore(unittest.TestCase):
         rows = self.audit.list_persisted_audits("flash_idem")
         self.assertEqual(len(rows), 1)
 
+    def test_arm_lift_summary_bound_into_audit_receipt(self) -> None:
+        """The M8 arm-lift report is carried in the M7 audit receipt and survives JSON export."""
+        from news_ab_sentinel.arm_lift_estimator import (
+            ArmLiftEstimatorService,
+            ArmLiftObservation,
+            ArmLiftPolicyConfig,
+            FallbackExclusionRule,
+        )
+
+        r1 = self.version_ctl.commit_allocation(
+            "flash_lift",
+            [
+                CampaignSlotProposal("ctrl", "safe_v0", 1000, 5000, weight=0.5, is_holdback=True),
+                CampaignSlotProposal("armA", "rank_v2", 1000, 5000, weight=0.5),
+            ],
+            expected_edition=0,
+        )
+        exp_start = 1000
+        rows = []
+        for idx in range(20):
+            x = 1.0 + (idx % 10) * 0.6
+            rows.append(
+                ArmLiftObservation(f"c{idx}", "ctrl", x, x, exp_start - 60, exp_start + 60, is_treatment=False)
+            )
+            rows.append(
+                ArmLiftObservation(f"a{idx}", "armA", x, x + 0.5, exp_start - 60, exp_start + 60, is_treatment=True)
+            )
+        rows.append(
+            ArmLiftObservation(
+                "fb", "flash_lift_safe_fallback", 3.0, 3.0, exp_start - 60, exp_start + 60, is_treatment=True
+            )
+        )
+        svc = ArmLiftEstimatorService(ArmLiftPolicyConfig(require_healthy_guardrail=False))
+        report = svc.estimate_arms(
+            channel_id="flash_lift",
+            edition=r1.record.edition,
+            config_hash=r1.record.config_hash,
+            experiment_start_ts=exp_start,
+            observations=rows,
+            control_arm_id="ctrl",
+            fallback_rule=FallbackExclusionRule(
+                experiment_edition=r1.record.edition,
+                fallback_arm_ids=("flash_lift_safe_fallback",),
+            ),
+            active_edition=r1.record,
+        )
+        receipt = self.audit.reconcile_channel(
+            edition_record=r1.record,
+            edition_history=[r1.record],
+            arm_lift_report=report,
+            persist=True,
+        )
+        self.assertIsNotNone(receipt.arm_lift_summary)
+        self.assertEqual(receipt.arm_lift_summary["config_hash"], r1.record.config_hash)
+        self.assertEqual(receipt.arm_lift_summary["overall_scale_decision"], "SCALE_APPROVED")
+        stored = self.audit.list_persisted_audits("flash_lift")
+        self.assertEqual(stored[0]["arm_lift_summary"]["config_hash"], r1.record.config_hash)
+
+        out_file = self.tmp_dir / "lift_audit.json"
+        exported = self.audit.export_receipt_atomic(receipt, out_file)
+        self.assertTrue(exported.verified)
+        parsed = json.loads(out_file.read_text(encoding="utf-8"))
+        self.assertEqual(parsed["arm_lift_summary"]["control_arm_id"], "ctrl")
+
 
 if __name__ == "__main__":
     unittest.main()

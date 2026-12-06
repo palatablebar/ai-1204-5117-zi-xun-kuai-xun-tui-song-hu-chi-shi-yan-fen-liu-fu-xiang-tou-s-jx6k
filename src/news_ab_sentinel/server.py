@@ -15,6 +15,10 @@ from urllib.parse import urlparse
 from news_ab_sentinel.campaign_version_ctl import StaleEditionConflictError
 from news_ab_sentinel.cli import build_runtime, load_policy
 from news_ab_sentinel.complaint_rate_guard import ComplaintStreamFrame
+from news_ab_sentinel.arm_lift_estimator import (
+    ArmLiftObservation,
+    FallbackExclusionRule,
+)
 from news_ab_sentinel.cuped_lift_estimator import CovariateLeakageError, ReaderMetricObservation
 from news_ab_sentinel.mutex_slot_allocator import (
     CampaignSlotProposal,
@@ -33,6 +37,7 @@ ROUTE_CATALOG = [
     {"method": "POST", "path": "/api/channels/route", "summary": "M2 edition/hash-checked deterministic reader routing"},
     {"method": "POST", "path": "/api/guardrails/evaluate", "summary": "M4 negative complaint rate guardrail evaluation"},
     {"method": "POST", "path": "/api/cuped/estimate", "summary": "M5 strict pre-period CUPED lift estimation"},
+    {"method": "POST", "path": "/api/cuped/estimate-arms", "summary": "M8 per-arm scoped CUPED lift vs shared control with scaling gates"},
     {"method": "POST", "path": "/api/kill-switch/execute", "summary": "M6 evaluate guardrail and trip rollback kill switch"},
     {"method": "POST", "path": "/api/audit/reconcile", "summary": "M7 zero-overlap & conservation audit reconciliation"},
 ]
@@ -194,6 +199,60 @@ class SentinelApplication:
                 "guardrail_report": report.to_dict(),
                 "kill_switch_outcome": outcome.to_dict(),
             }
+
+        if path == "/api/cuped/estimate-arms":
+            channel_id = str(body["channel_id"])
+            current = self.runtime["version_ctl"].get_current_edition(channel_id)
+            edition = current.edition if current else int(body.get("edition", 1))
+            config_hash = str(body.get("config_hash", current.config_hash if current else "0" * 64))
+            observations = [
+                ArmLiftObservation.from_dict(row) for row in body.get("observations", [])
+            ]
+            raw_rule = body.get("fallback_exclusion")
+            fallback_rule = None
+            if raw_rule:
+                fallback_rule = FallbackExclusionRule(
+                    rollback_ts=(
+                        None if raw_rule.get("rollback_ts") is None else int(raw_rule["rollback_ts"])
+                    ),
+                    rollback_edition=(
+                        None
+                        if raw_rule.get("rollback_edition") is None
+                        else int(raw_rule["rollback_edition"])
+                    ),
+                    experiment_edition=(
+                        None
+                        if raw_rule.get("experiment_edition") is None
+                        else int(raw_rule["experiment_edition"])
+                    ),
+                    fallback_arm_ids=tuple(str(x) for x in raw_rule.get("fallback_arm_ids", [])),
+                    fallback_strategy_names=tuple(
+                        str(x) for x in raw_rule.get("fallback_strategy_names", [])
+                    ),
+                )
+            guardrail_report = None
+            if body.get("frames"):
+                frames = [ComplaintStreamFrame.from_dict(item) for item in body["frames"]]
+                guardrail_report = self.runtime["guard"].evaluate_channel_stream(
+                    channel_id=channel_id,
+                    edition=int(body.get("guardrail_edition", edition)),
+                    config_hash=str(body.get("guardrail_config_hash", config_hash)),
+                    frames=frames,
+                    baseline_campaign_id=body.get("baseline_campaign_id"),
+                )
+            report = self.runtime["arm_lift"].estimate_arms(
+                channel_id=channel_id,
+                edition=int(body.get("experiment_edition", edition)),
+                config_hash=str(body.get("experiment_config_hash", config_hash)),
+                experiment_start_ts=int(body["experiment_start_ts"]),
+                observations=observations,
+                control_arm_id=body.get("control_arm_id", body.get("baseline_campaign_id")),
+                fallback_rule=fallback_rule,
+                guardrail_report=guardrail_report,
+                active_edition=current,
+                traffic_allocation=body.get("traffic_allocation"),
+            )
+            return HTTPStatus.OK, report.to_dict()
 
         if path == "/api/audit/reconcile":
             channel_id = str(body["channel_id"])

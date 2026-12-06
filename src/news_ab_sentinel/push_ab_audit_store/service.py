@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Sequence
 
+from news_ab_sentinel.arm_lift_estimator.contracts import ArmLiftReport
 from news_ab_sentinel.campaign_version_ctl.contracts import ChannelEditionRecord
 from news_ab_sentinel.complaint_rate_guard.contracts import ChannelGuardrailReport
 from news_ab_sentinel.core.push_wal_store import PushWalStore, write_json_atomic
@@ -36,6 +37,7 @@ class PushAbAuditStoreService:
         tickets: Sequence[KillSwitchTicket] = (),
         guardrail_report: ChannelGuardrailReport | None = None,
         cuped_result: CupedEstimateResult | None = None,
+        arm_lift_report: ArmLiftReport | None = None,
         require_full_allocation: bool = False,
         persist: bool = True,
     ) -> AuditLedgerReceipt:
@@ -67,6 +69,7 @@ class PushAbAuditStoreService:
             created_at=created_at,
             guardrail_summary=None if guardrail_report is None else guardrail_report.to_dict(),
             cuped_summary=None if cuped_result is None else cuped_result.to_dict(),
+            arm_lift_summary=None if arm_lift_report is None else arm_lift_report.to_dict(),
             tickets=tuple(t.to_dict() for t in tickets),
         )
         if persist:

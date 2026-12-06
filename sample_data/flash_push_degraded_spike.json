@@ -91,27 +91,734 @@
     }
   ],
   "cuped_observations": [
-    {"reader_id": "sc01", "arm_id": "camp_sports_ctrl", "is_treatment": false, "pre_covariate_x": 1.2, "outcome_y": 1.3, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "sc02", "arm_id": "camp_sports_ctrl", "is_treatment": false, "pre_covariate_x": 2.4, "outcome_y": 2.5, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "sc03", "arm_id": "camp_sports_ctrl", "is_treatment": false, "pre_covariate_x": 3.1, "outcome_y": 3.0, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "sc04", "arm_id": "camp_sports_ctrl", "is_treatment": false, "pre_covariate_x": 1.8, "outcome_y": 1.9, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "sc05", "arm_id": "camp_sports_ctrl", "is_treatment": false, "pre_covariate_x": 2.9, "outcome_y": 2.8, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "sc06", "arm_id": "camp_sports_ctrl", "is_treatment": false, "pre_covariate_x": 4.0, "outcome_y": 3.9, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "sc07", "arm_id": "camp_sports_ctrl", "is_treatment": false, "pre_covariate_x": 2.1, "outcome_y": 2.2, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "sc08", "arm_id": "camp_sports_ctrl", "is_treatment": false, "pre_covariate_x": 3.5, "outcome_y": 3.4, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "sc09", "arm_id": "camp_sports_ctrl", "is_treatment": false, "pre_covariate_x": 1.5, "outcome_y": 1.6, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "sc10", "arm_id": "camp_sports_ctrl", "is_treatment": false, "pre_covariate_x": 2.7, "outcome_y": 2.6, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "st01", "arm_id": "camp_aggressive_alert_v9", "is_treatment": true, "pre_covariate_x": 1.3, "outcome_y": 0.9, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "st02", "arm_id": "camp_aggressive_alert_v9", "is_treatment": true, "pre_covariate_x": 2.3, "outcome_y": 1.8, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "st03", "arm_id": "camp_aggressive_alert_v9", "is_treatment": true, "pre_covariate_x": 3.0, "outcome_y": 2.4, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "st04", "arm_id": "camp_aggressive_alert_v9", "is_treatment": true, "pre_covariate_x": 1.7, "outcome_y": 1.2, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "st05", "arm_id": "camp_aggressive_alert_v9", "is_treatment": true, "pre_covariate_x": 2.8, "outcome_y": 2.2, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "st06", "arm_id": "camp_aggressive_alert_v9", "is_treatment": true, "pre_covariate_x": 3.9, "outcome_y": 3.3, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "st07", "arm_id": "camp_aggressive_alert_v9", "is_treatment": true, "pre_covariate_x": 2.0, "outcome_y": 1.6, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "st08", "arm_id": "camp_aggressive_alert_v9", "is_treatment": true, "pre_covariate_x": 3.4, "outcome_y": 2.8, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "st09", "arm_id": "camp_aggressive_alert_v9", "is_treatment": true, "pre_covariate_x": 1.6, "outcome_y": 1.1, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "st10", "arm_id": "camp_aggressive_alert_v9", "is_treatment": true, "pre_covariate_x": 2.6, "outcome_y": 2.1, "covariate_window_end_ts": 1765099900, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "leak_01", "arm_id": "camp_aggressive_alert_v9", "is_treatment": true, "pre_covariate_x": 9.8, "outcome_y": 9.9, "covariate_window_end_ts": 1765100500, "outcome_window_start_ts": 1765100100},
-    {"reader_id": "leak_02", "arm_id": "camp_aggressive_alert_v9", "is_treatment": true, "pre_covariate_x": 8.7, "outcome_y": 8.9, "covariate_window_end_ts": 1765100800, "outcome_window_start_ts": 1765100100}
-  ]
+    {
+      "reader_id": "sc01",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 1.2,
+      "outcome_y": 1.3,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "sc02",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 2.4,
+      "outcome_y": 2.5,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "sc03",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 3.1,
+      "outcome_y": 3.0,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "sc04",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 1.8,
+      "outcome_y": 1.9,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "sc05",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 2.9,
+      "outcome_y": 2.8,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "sc06",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 4.0,
+      "outcome_y": 3.9,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "sc07",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 2.1,
+      "outcome_y": 2.2,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "sc08",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 3.5,
+      "outcome_y": 3.4,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "sc09",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 1.5,
+      "outcome_y": 1.6,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "sc10",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 2.7,
+      "outcome_y": 2.6,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "st01",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 1.3,
+      "outcome_y": 0.9,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "st02",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 2.3,
+      "outcome_y": 1.8,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "st03",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 3.0,
+      "outcome_y": 2.4,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "st04",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 1.7,
+      "outcome_y": 1.2,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "st05",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 2.8,
+      "outcome_y": 2.2,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "st06",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 3.9,
+      "outcome_y": 3.3,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "st07",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 2.0,
+      "outcome_y": 1.6,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "st08",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 3.4,
+      "outcome_y": 2.8,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "st09",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 1.6,
+      "outcome_y": 1.1,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "st10",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 2.6,
+      "outcome_y": 2.1,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "leak_01",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 9.8,
+      "outcome_y": 9.9,
+      "covariate_window_end_ts": 1765100500,
+      "outcome_window_start_ts": 1765100100
+    },
+    {
+      "reader_id": "leak_02",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 8.7,
+      "outcome_y": 8.9,
+      "covariate_window_end_ts": 1765100800,
+      "outcome_window_start_ts": 1765100100
+    }
+  ],
+  "arm_lift_observations": [
+    {
+      "reader_id": "dl_c00",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 0.9981,
+      "outcome_y": 1.0005,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_c01",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 1.317,
+      "outcome_y": 1.3156,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_c02",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 1.6003,
+      "outcome_y": 1.6038,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_c03",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 1.8874,
+      "outcome_y": 1.8879,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_c04",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 2.2052,
+      "outcome_y": 2.2169,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_c05",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 2.4838,
+      "outcome_y": 2.4759,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_c06",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 2.7836,
+      "outcome_y": 2.796,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_c07",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 3.1077,
+      "outcome_y": 3.0894,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_c08",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 3.4193,
+      "outcome_y": 3.4379,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_c09",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 3.7062,
+      "outcome_y": 3.7108,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_c10",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 0.9863,
+      "outcome_y": 0.9669,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_c11",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 1.3011,
+      "outcome_y": 1.2835,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_c12",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 1.5876,
+      "outcome_y": 1.5773,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_c13",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 1.8812,
+      "outcome_y": 1.8798,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_c14",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 2.1976,
+      "outcome_y": 2.2113,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_c15",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 2.5008,
+      "outcome_y": 2.5064,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_c16",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 2.8,
+      "outcome_y": 2.8065,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_c17",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 3.0983,
+      "outcome_y": 3.0894,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_c18",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 3.4199,
+      "outcome_y": 3.4397,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_c19",
+      "arm_id": "camp_sports_ctrl",
+      "is_treatment": false,
+      "pre_covariate_x": 3.7136,
+      "outcome_y": 3.7219,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_small0",
+      "arm_id": "camp_cold_start_v4",
+      "is_treatment": true,
+      "pre_covariate_x": 1.2,
+      "outcome_y": 1.25,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "topic_match_cold_v4"
+    },
+    {
+      "reader_id": "dl_small1",
+      "arm_id": "camp_cold_start_v4",
+      "is_treatment": true,
+      "pre_covariate_x": 1.6,
+      "outcome_y": 1.6500000000000001,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "topic_match_cold_v4"
+    },
+    {
+      "reader_id": "dl_small2",
+      "arm_id": "camp_cold_start_v4",
+      "is_treatment": true,
+      "pre_covariate_x": 2.0,
+      "outcome_y": 2.05,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "topic_match_cold_v4"
+    },
+    {
+      "reader_id": "dl_small3",
+      "arm_id": "camp_cold_start_v4",
+      "is_treatment": true,
+      "pre_covariate_x": 2.4000000000000004,
+      "outcome_y": 2.45,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "topic_match_cold_v4"
+    },
+    {
+      "reader_id": "dl_agg0",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 1.1,
+      "outcome_y": 0.9500000000000001,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "high_freq_breaking_burst_v9"
+    },
+    {
+      "reader_id": "dl_agg1",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 1.25,
+      "outcome_y": 1.1,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "high_freq_breaking_burst_v9"
+    },
+    {
+      "reader_id": "dl_agg2",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 1.4000000000000001,
+      "outcome_y": 1.2500000000000002,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "high_freq_breaking_burst_v9"
+    },
+    {
+      "reader_id": "dl_agg3",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 1.55,
+      "outcome_y": 1.4000000000000001,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "high_freq_breaking_burst_v9"
+    },
+    {
+      "reader_id": "dl_agg4",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 1.7000000000000002,
+      "outcome_y": 1.5500000000000003,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "high_freq_breaking_burst_v9"
+    },
+    {
+      "reader_id": "dl_agg5",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 1.85,
+      "outcome_y": 1.7000000000000002,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "high_freq_breaking_burst_v9"
+    },
+    {
+      "reader_id": "dl_agg6",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 2.0,
+      "outcome_y": 1.85,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "high_freq_breaking_burst_v9"
+    },
+    {
+      "reader_id": "dl_agg7",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 2.1500000000000004,
+      "outcome_y": 2.0000000000000004,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "high_freq_breaking_burst_v9"
+    },
+    {
+      "reader_id": "dl_agg8",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 2.3,
+      "outcome_y": 2.15,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "high_freq_breaking_burst_v9"
+    },
+    {
+      "reader_id": "dl_agg9",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 2.45,
+      "outcome_y": 2.3000000000000003,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "high_freq_breaking_burst_v9"
+    },
+    {
+      "reader_id": "dl_agg10",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 2.6,
+      "outcome_y": 2.45,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "high_freq_breaking_burst_v9"
+    },
+    {
+      "reader_id": "dl_agg11",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 2.75,
+      "outcome_y": 2.6,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "high_freq_breaking_burst_v9"
+    },
+    {
+      "reader_id": "dl_agg12",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 2.9,
+      "outcome_y": 2.75,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "high_freq_breaking_burst_v9"
+    },
+    {
+      "reader_id": "dl_agg13",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 3.05,
+      "outcome_y": 2.9,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "high_freq_breaking_burst_v9"
+    },
+    {
+      "reader_id": "dl_agg14",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 3.2,
+      "outcome_y": 3.0500000000000003,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "strategy_name": "high_freq_breaking_burst_v9"
+    },
+    {
+      "reader_id": "dl_fb0",
+      "arm_id": "camp_sports_safe_fallback",
+      "is_treatment": true,
+      "pre_covariate_x": 2.0,
+      "outcome_y": 2.0,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765103000,
+      "assigned_edition": 2,
+      "observed_at_ts": 1765103120,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_fb1",
+      "arm_id": "camp_sports_safe_fallback",
+      "is_treatment": true,
+      "pre_covariate_x": 2.2,
+      "outcome_y": 2.2,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765103000,
+      "assigned_edition": 2,
+      "observed_at_ts": 1765103120,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_fb2",
+      "arm_id": "camp_sports_safe_fallback",
+      "is_treatment": true,
+      "pre_covariate_x": 2.4,
+      "outcome_y": 2.4,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765103000,
+      "assigned_edition": 2,
+      "observed_at_ts": 1765103120,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_fb3",
+      "arm_id": "camp_sports_safe_fallback",
+      "is_treatment": true,
+      "pre_covariate_x": 2.6,
+      "outcome_y": 2.6,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765103000,
+      "assigned_edition": 2,
+      "observed_at_ts": 1765103120,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_fb4",
+      "arm_id": "camp_sports_safe_fallback",
+      "is_treatment": true,
+      "pre_covariate_x": 2.8,
+      "outcome_y": 2.8,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765103000,
+      "assigned_edition": 2,
+      "observed_at_ts": 1765103120,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_fb5",
+      "arm_id": "camp_sports_safe_fallback",
+      "is_treatment": true,
+      "pre_covariate_x": 3.0,
+      "outcome_y": 3.0,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765103000,
+      "assigned_edition": 2,
+      "observed_at_ts": 1765103120,
+      "strategy_name": "editorial_digest_safe_v0"
+    },
+    {
+      "reader_id": "dl_late_old",
+      "arm_id": "camp_aggressive_alert_v9",
+      "is_treatment": true,
+      "pre_covariate_x": 3.0,
+      "outcome_y": 2.0,
+      "covariate_window_end_ts": 1765099900,
+      "outcome_window_start_ts": 1765100100,
+      "assigned_edition": 1,
+      "observed_at_ts": 1765103030,
+      "strategy_name": "high_freq_breaking_burst_v9"
+    }
+  ],
+  "arm_traffic_allocation": {
+    "camp_sports_ctrl": 0.4,
+    "camp_aggressive_alert_v9": 0.4,
+    "camp_cold_start_v4": 0.2
+  },
+  "fallback_exclusion": {
+    "rollback_ts": 1765103000,
+    "rollback_edition": 2,
+    "experiment_edition": 1,
+    "fallback_strategy_names": [
+      "editorial_digest_safe_v0"
+    ],
+    "fallback_arm_ids": [
+      "camp_sports_safe_fallback"
+    ]
+  }
 }

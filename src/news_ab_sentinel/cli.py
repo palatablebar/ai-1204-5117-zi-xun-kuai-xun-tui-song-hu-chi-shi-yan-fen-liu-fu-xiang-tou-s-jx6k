@@ -9,6 +9,12 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from news_ab_sentinel.arm_lift_estimator import (
+    ArmLiftEstimatorService,
+    ArmLiftObservation,
+    ArmLiftPolicyConfig,
+    FallbackExclusionRule,
+)
 from news_ab_sentinel.campaign_version_ctl import CampaignVersionControlService
 from news_ab_sentinel.complaint_rate_guard import (
     ComplaintRateGuardService,
@@ -61,6 +67,7 @@ def build_runtime(db_path: str | Path, policy: dict[str, Any]) -> dict[str, Any]
     version_svc = CampaignVersionControlService(wal_store=wal_store, slot_allocator=allocator_svc)
     guard_svc = ComplaintRateGuardService(thresholds=GuardrailThresholds.from_policy(policy))
     cuped_svc = CupedLiftEstimatorService(config=CupedPolicyConfig.from_policy(policy))
+    arm_lift_svc = ArmLiftEstimatorService(config=ArmLiftPolicyConfig.from_policy(policy))
     kill_svc = KillSwitchExecutorService(
         wal_store=wal_store,
         version_ctl=version_svc,
@@ -76,6 +83,7 @@ def build_runtime(db_path: str | Path, policy: dict[str, Any]) -> dict[str, Any]
         "version_ctl": version_svc,
         "guard": guard_svc,
         "cuped": cuped_svc,
+        "arm_lift": arm_lift_svc,
         "kill_switch": kill_svc,
         "audit": audit_svc,
     }
@@ -99,6 +107,69 @@ def _parse_proposals(raw_items: list[dict[str, Any]]) -> list[CampaignSlotPropos
         )
         for item in raw_items
     ]
+
+
+def _parse_arm_lift_observations(raw_items: list[dict[str, Any]]) -> list[ArmLiftObservation]:
+    return [ArmLiftObservation.from_dict(item) for item in raw_items]
+
+
+def _fallback_rule_from_payload(payload: dict[str, Any]) -> FallbackExclusionRule | None:
+    raw = payload.get("fallback_exclusion")
+    if not raw:
+        return None
+    return FallbackExclusionRule(
+        rollback_ts=None if raw.get("rollback_ts") is None else int(raw["rollback_ts"]),
+        rollback_edition=(
+            None if raw.get("rollback_edition") is None else int(raw["rollback_edition"])
+        ),
+        experiment_edition=(
+            None if raw.get("experiment_edition") is None else int(raw["experiment_edition"])
+        ),
+        fallback_arm_ids=tuple(str(x) for x in raw.get("fallback_arm_ids", [])),
+        fallback_strategy_names=tuple(str(x) for x in raw.get("fallback_strategy_names", [])),
+    )
+
+
+def _estimate_arm_lift(
+    rt: dict[str, Any],
+    payload: dict[str, Any],
+    experiment_edition: int,
+    experiment_config_hash: str,
+    exp_start: int,
+    guard_report: Any,
+    latest_edition: Any,
+) -> Any:
+    """Run M8 multi-arm lift estimation when the scenario provides arm observations."""
+    raw_obs = payload.get("arm_lift_observations")
+    if not raw_obs:
+        return None
+    observations = _parse_arm_lift_observations(raw_obs)
+    fallback_rule = _fallback_rule_from_payload(payload)
+    if fallback_rule is not None and fallback_rule.experiment_edition is None:
+        fallback_rule = FallbackExclusionRule(
+            rollback_ts=fallback_rule.rollback_ts,
+            rollback_edition=fallback_rule.rollback_edition,
+            experiment_edition=experiment_edition,
+            fallback_arm_ids=fallback_rule.fallback_arm_ids,
+            fallback_strategy_names=fallback_rule.fallback_strategy_names,
+        )
+    traffic_allocation = payload.get("arm_traffic_allocation")
+    return rt["arm_lift"].estimate_arms(
+        channel_id=str(payload["channel_id"]),
+        edition=experiment_edition,
+        config_hash=experiment_config_hash,
+        experiment_start_ts=exp_start,
+        observations=observations,
+        control_arm_id=payload.get("baseline_campaign_id"),
+        fallback_rule=fallback_rule,
+        guardrail_report=guard_report,
+        active_edition=latest_edition,
+        traffic_allocation=(
+            {str(k): float(v) for k, v in traffic_allocation.items()}
+            if traffic_allocation
+            else None
+        ),
+    )
 
 
 def run_scenario_pipeline(
@@ -175,6 +246,16 @@ def run_scenario_pipeline(
         history = rt["version_ctl"].get_edition_history(channel_id)
         tickets = rt["kill_switch"].list_tickets(channel_id=channel_id)
 
+        arm_lift_report = _estimate_arm_lift(
+            rt=rt,
+            payload=payload,
+            experiment_edition=commit_receipt.record.edition,
+            experiment_config_hash=commit_receipt.record.config_hash,
+            exp_start=exp_start,
+            guard_report=guard_report,
+            latest_edition=latest_edition,
+        )
+
         post_routes = [
             rt["allocator"].route_reader_in_channel(
                 channel_id=channel_id,
@@ -192,6 +273,7 @@ def run_scenario_pipeline(
             tickets=tickets,
             guardrail_report=guard_report,
             cuped_result=cuped_result,
+            arm_lift_report=arm_lift_report,
             persist=True,
         )
         export_report = None
@@ -208,6 +290,7 @@ def run_scenario_pipeline(
             "guardrail_report": guard_report.to_dict(),
             "kill_switch_outcome": rollback_outcome.to_dict(),
             "cuped_estimate": cuped_result.to_dict(),
+            "arm_lift_report": None if arm_lift_report is None else arm_lift_report.to_dict(),
             "post_action_routes": post_routes,
             "cache_stats": rt["allocator"].get_cache_stats(channel_id),
             "audit_receipt": audit_receipt.to_dict(),
@@ -295,6 +378,83 @@ def _cmd_trip_kill_switch(args: argparse.Namespace, policy: dict[str, Any]) -> d
     }
 
 
+def _cmd_estimate_lift(args: argparse.Namespace, policy: dict[str, Any]) -> dict[str, Any]:
+    raw = json.loads(Path(args.input).read_text(encoding="utf-8"))
+    channel_id = args.channel or str(raw["channel_id"])
+    temp_dir: tempfile.TemporaryDirectory[str] | None = None
+    if args.db:
+        db_path: str | Path = args.db
+    else:
+        temp_dir = tempfile.TemporaryDirectory(prefix="news_ab_lift_")
+        db_path = Path(temp_dir.name) / "arm_lift_wal.db"
+    try:
+        rt = build_runtime(db_path, policy)
+        current = rt["version_ctl"].get_current_edition(channel_id)
+        return _estimate_lift_payload(
+            raw=raw,
+            rt=rt,
+            channel_id=channel_id,
+            current=current,
+            persist=bool(args.db),
+            export=args.export,
+        )
+    finally:
+        if temp_dir is not None:
+            temp_dir.cleanup()
+
+
+def _estimate_lift_payload(
+    raw: dict[str, Any],
+    rt: dict[str, Any],
+    channel_id: str,
+    current: Any,
+    persist: bool,
+    export: str | None,
+) -> dict[str, Any]:
+    edition = current.edition if current else int(raw.get("experiment_edition", raw.get("edition", 1)))
+    default_hash = current.config_hash if current else "0" * 64
+    config_hash = str(
+        raw.get("experiment_config_hash", raw.get("config_hash", default_hash))
+    )
+    guard_report = None
+    if raw.get("complaint_frames"):
+        frames = [ComplaintStreamFrame.from_dict(item) for item in raw["complaint_frames"]]
+        guard_report = rt["guard"].evaluate_channel_stream(
+            channel_id=channel_id,
+            edition=int(raw.get("guardrail_edition", edition)),
+            config_hash=str(raw.get("guardrail_config_hash", config_hash)),
+            frames=frames,
+            baseline_campaign_id=raw.get("baseline_campaign_id"),
+        )
+    report = _estimate_arm_lift(
+        rt=rt,
+        payload={"channel_id": channel_id, **raw},
+        experiment_edition=edition,
+        experiment_config_hash=config_hash,
+        exp_start=int(raw.get("experiment_start_ts", raw["window_start_ts"])),
+        guard_report=guard_report,
+        latest_edition=current,
+    )
+    result: dict[str, Any] = {
+        "arm_lift_report": None if report is None else report.to_dict(),
+    }
+    if current is not None:
+        history = rt["version_ctl"].get_edition_history(channel_id)
+        tickets = rt["kill_switch"].list_tickets(channel_id=channel_id)
+        audit = rt["audit"].reconcile_channel(
+            edition_record=current,
+            edition_history=history,
+            tickets=tickets,
+            guardrail_report=guard_report,
+            arm_lift_report=report,
+            persist=persist,
+        )
+        result["audit_receipt"] = audit.to_dict()
+        if export:
+            result["export_report"] = rt["audit"].export_receipt_atomic(audit, export).to_dict()
+    return result
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="news-ab-sentinel",
@@ -330,6 +490,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_ks.add_argument("--force", action="store_true", help="Force rollback regardless of thresholds")
     p_ks.add_argument("--export", default=None, help="Optional atomic JSON audit export path")
 
+    p_lift = sub.add_parser(
+        "estimate-lift",
+        help="Estimate per-arm CUPED lift vs shared control and emit scaling recommendations",
+    )
+    p_lift.add_argument("--db", default=None, help="Optional SQLite WAL path (stateful audit persist)")
+    p_lift.add_argument("--input", required=True, help="JSON file with arm_lift_observations")
+    p_lift.add_argument("--channel", default=None, help="Override channel_id")
+    p_lift.add_argument("--export", default=None, help="Optional atomic JSON audit export path")
+
     return parser
 
 
@@ -359,6 +528,8 @@ def main(argv: list[str] | None = None) -> int:
         result = _cmd_evaluate_guardrail(args, policy)
     elif args.command == "trip-kill-switch":
         result = _cmd_trip_kill_switch(args, policy)
+    elif args.command == "estimate-lift":
+        result = _cmd_estimate_lift(args, policy)
     else:
         parser.error(f"Unknown command: {args.command}")
         return 2

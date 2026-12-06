@@ -25,6 +25,16 @@
     "min_covariate_variance": 1e-12,
     "reject_on_leakage": false
   },
+  "lift_settings": {
+    "confidence_z": 1.96,
+    "min_arm_samples": 10,
+    "min_covariate_variance": 1e-12,
+    "theta_shrinkage_prior_n": 30.0,
+    "enable_theta_shrinkage": true,
+    "reject_on_leakage": false,
+    "require_healthy_guardrail": true,
+    "min_relative_lift": 0.0
+  },
   "kill_switch": {
     "cooldown_seconds": 900,
     "auto_rollback_on_critical": true,

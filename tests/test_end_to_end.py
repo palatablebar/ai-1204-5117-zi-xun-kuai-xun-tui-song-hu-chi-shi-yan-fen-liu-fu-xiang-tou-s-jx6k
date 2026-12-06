@@ -52,6 +52,18 @@ class TestEndToEndPipeline(unittest.TestCase):
         self.assertGreater(out["cuped_estimate"]["variance_reduction_ratio"], 0.9)
         self.assertTrue(out["export_report"]["verified"])
         self.assertEqual(out["audit_receipt"]["allocated_slots"], 10000)
+        # M8 arm-lift report is bound into the existing M7 audit receipt.
+        lift = out["arm_lift_report"]
+        self.assertIsNotNone(lift)
+        self.assertTrue(lift["version_consistency"]["passed"])
+        self.assertEqual(
+            lift["config_hash"], out["audit_receipt"]["arm_lift_summary"]["config_hash"]
+        )
+        self.assertEqual(lift["overall_scale_decision"], "SCALE_APPROVED")
+        self.assertEqual(
+            out["audit_receipt"]["arm_lift_summary"]["overall_scale_decision"],
+            "SCALE_APPROVED",
+        )
 
     def test_cli_degraded_trips_kill_switch_quarantines_dirty_frames_and_blocks_leakage(self) -> None:
         """CLI `degraded` exercises /32/42/43/54 end-to-end and rolls back to safe fallback."""
@@ -67,6 +79,17 @@ class TestEndToEndPipeline(unittest.TestCase):
         self.assertEqual(out["cuped_estimate"]["leakage_audit"]["leaked_rows_blocked"], 2)
         self.assertEqual(out["cache_stats"]["eviction_count"], 1)
         self.assertTrue(out["audit_receipt"]["all_invariants_passed"])
+        # M8 fail-safe: post-kill-switch fallback traffic is excluded and nothing is scaled.
+        lift = out["arm_lift_report"]
+        self.assertIsNotNone(lift)
+        self.assertEqual(lift["overall_scale_decision"], "SCALE_HOLD")
+        self.assertEqual(lift["scaling_approved_arms"], [])
+        self.assertGreaterEqual(lift["exclusion_audit"]["fallback_rows_excluded"], 1)
+        self.assertGreaterEqual(lift["exclusion_audit"]["late_rows_excluded"], 1)
+        self.assertFalse(lift["version_consistency"]["passed"])
+        for arm in lift["arms"]:
+            self.assertEqual(arm["scale_decision"], "SCALE_HOLD")
+            self.assertIn("version_or_config_hash_mismatch", arm["scale_hold_reasons"])
         # Post-action routes must all land on editorial_digest_safe_v0
         for route in out["post_action_routes"]:
             self.assertEqual(route["strategy_name"], "editorial_digest_safe_v0")
@@ -301,6 +324,61 @@ class TestEndToEndPipeline(unittest.TestCase):
         finally:
             server.shutdown()
             server.server_close()
+
+    def test_http_cuped_estimate_arms_returns_scaling_decisions(self) -> None:
+        """HTTP /api/cuped/estimate-arms returns a per-arm report with version binding."""
+        db_file = self.tmp_dir / "http_arms.db"
+        server = create_server(host="127.0.0.1", port=0, db_path=db_file)
+        port = server.server_address[1]
+        base = f"http://127.0.0.1:{port}"
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            fixture = json.loads(
+                (Path(__file__).resolve().parents[1] / "sample_data" / "flash_push_normal_window.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            st, report = _http_request(
+                f"{base}/api/cuped/estimate-arms",
+                method="POST",
+                body={
+                    "channel_id": fixture["channel_id"],
+                    "experiment_start_ts": fixture["experiment_start_ts"],
+                    "observations": fixture["arm_lift_observations"],
+                    "control_arm_id": fixture["baseline_campaign_id"],
+                    "fallback_exclusion": fixture["fallback_exclusion"],
+                    "traffic_allocation": fixture["arm_traffic_allocation"],
+                    "frames": fixture["complaint_frames"],
+                    "baseline_campaign_id": fixture["baseline_campaign_id"],
+                },
+            )
+            self.assertEqual(st, 200)
+            self.assertEqual(report["control_arm_id"], fixture["baseline_campaign_id"])
+            self.assertGreaterEqual(len(report["arms"]), 1)
+            self.assertEqual(report["overall_scale_decision"], "SCALE_APPROVED")
+            for arm in report["arms"]:
+                self.assertIn(
+                    arm["scale_decision"],
+                    {"SCALE_APPROVED", "SCALE_HOLD", "DO_NOT_SCALE"},
+                )
+            # The stray post-rollback-edition fallback row must be excluded, not counted.
+            self.assertGreaterEqual(report["exclusion_audit"]["fallback_rows_excluded"], 1)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_cli_estimate_lift_stateless_command(self) -> None:
+        """CLI `estimate-lift` runs M8 on a fixture without a pre-existing WAL edition."""
+        buf = io.StringIO()
+        fixture = Path(__file__).resolve().parents[1] / "sample_data" / "flash_push_normal_window.json"
+        with redirect_stdout(buf):
+            code = cli.main(["estimate-lift", "--input", str(fixture)])
+        self.assertEqual(code, 0)
+        out = json.loads(buf.getvalue())
+        report = out["arm_lift_report"]
+        self.assertEqual(report["overall_scale_decision"], "SCALE_APPROVED")
+        self.assertGreaterEqual(len(report["arms"]), 1)
 
 
 if __name__ == "__main__":

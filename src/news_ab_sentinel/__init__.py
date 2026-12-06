@@ -1,5 +1,6 @@
-"""News flash push mutually exclusive experiment routing and negative complaint sentinel."""
+"""News flash push mutex routing, complaint kill switch, and multi-arm lift sentinel."""
 
+from news_ab_sentinel.arm_lift_estimator import ArmLiftEstimatorService
 from news_ab_sentinel.campaign_version_ctl import CampaignVersionControlService
 from news_ab_sentinel.complaint_rate_guard import ComplaintRateGuardService
 from news_ab_sentinel.core import PushWalStore
@@ -12,6 +13,7 @@ from news_ab_sentinel.reader_bucket_assign import ReaderBucketAssignService
 __version__ = "1.0.0"
 
 __all__ = [
+    "ArmLiftEstimatorService",
     "CampaignVersionControlService",
     "ComplaintRateGuardService",
     "CupedLiftEstimatorService",

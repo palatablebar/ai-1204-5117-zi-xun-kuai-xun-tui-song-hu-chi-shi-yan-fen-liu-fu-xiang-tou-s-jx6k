@@ -11,6 +11,7 @@
 - **WAL 乐观锁升版控制（M3 `campaign_version_ctl`）**：基于 SQLite WAL `BEGIN IMMEDIATE` 实现 CAS 升版，防止并发覆盖；版本摘要变化后主动驱逐下游路由缓存。
 - **负向投诉率护栏（M4 `complaint_rate_guard`）**：监测推送关闭、退订与举报率，采用 Welford 单遍稳定方差归约与 Wilson 置信上界；严格区分零曝光分母与健康零投诉，隔离脏帧。
 - **抗穿越 CUPED 评估（M5 `cuped_lift_estimator`）**：强制校验协变量窗口截止时间早于实验开始时间，阻断实验期未来特征泄漏，输出方差缩减比与置信区间。
+- **多臂相对收益与扩量判定（M8 `arm_lift_estimator`）**：每个实验臂只与共享对照做 CUPED 两样本对比（流量配比不改变相对收益、`theta` 不跨臂借用、小样本臂向对照侧收缩），剔除熔断后兜底/迟到样本，并以 `(edition, config_hash)` 与护栏/WAL 版本对账，摘要不一致即 `SCALE_HOLD`（暂缓扩量）。
 - **自动熔断止损执行（M6 `kill_switch_executor`）**：核验护栏报告与当前 WAL 版本一致性，在严重投诉超限时原子提交全量默认安全策略回切版本并签发止损单。
 - **台账复核与原子导出（M7 `push_ab_audit_store`）**：独立复核零重叠与槽位整数守恒、校验版本链与止损单摘要一致，并通过临时文件 + `fsync` + `os.replace` 导出防损坏 JSON 审计包。
 
@@ -27,6 +28,7 @@ src/news_ab_sentinel/
   campaign_version_ctl/                 M3 WAL 乐观锁升版与缓存失效
   complaint_rate_guard/                 M4 负向投诉护栏与 Welford 方差
   cuped_lift_estimator/                 M5 严格实验前协变量 CUPED 评估
+  arm_lift_estimator/                   M8 多臂相对收益与扩量判定
   kill_switch_executor/                 M6 自动熔断止损与策略回切
   push_ab_audit_store/                  M7 审计台账与守恒复核
   cli.py                                命令行入口
@@ -50,6 +52,9 @@ PYTHONPATH=src python3 -m news_ab_sentinel.cli demo
 
 # 退化异常窗口：零曝光保护 + 脏帧隔离 + 严重投诉自动熔断回切 + 未来特征拦截
 PYTHONPATH=src python3 -m news_ab_sentinel.cli degraded
+
+# 多臂相对收益：按共享对照估计各臂 CUPED 收益并给出扩量判定
+PYTHONPATH=src python3 -m news_ab_sentinel.cli estimate-lift --input sample_data/flash_push_normal_window.json
 ```
 
 ### 3. 启动本地 HTTP 服务
